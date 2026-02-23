@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet UI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#050506;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  color:#fff;
+}
+
+/* APP */
+.app{
+  max-width:420px;
+  margin:auto;
+  padding:18px;
+  padding-bottom:140px;
+}
+
+/* TOP */
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.user{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.avatar{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:radial-gradient(circle at top,#5cf,#6f4cff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+}
+.user span{
+  font-size:13px;
+  opacity:.7;
+}
+.user b{
+  display:block;
+  font-size:16px;
+}
+.top-icons{
+  display:flex;
+  gap:14px;
+  font-size:20px;
+  opacity:.8;
+}
+
+/* BALANCE */
+.balance{
+  margin-top:20px;
+  font-size:40px;
+  font-weight:700;
+  cursor:pointer;
+}
+.change{
+  margin-top:6px;
+  color:#00d26a;
+  font-size:14px;
+}
+
+/* ACTIONS - ICONS FULL SQUARE */
+.actions{
+  display:flex;
+  gap:8px;
+  margin:22px 0;
+  padding:0 2px;
+}
+.action{
+  flex:1;
+  background:#000000;
+  border-radius:16px;
+  padding:0;
+  margin:0;
+  width:64px;
+  height:64px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+.action img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* SECTION */
+.section{
+  font-size:18px;
+  margin:18px 0 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.section a{
+  color:#6f4cff;
+  font-size:14px;
+  text-decoration:none;
+}
+
+/* TOKEN */
+.token{
+  background:#151519;
+  border-radius:18px;
+  padding:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+.t-left{
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+.t-left img{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  object-fit:contain;
+}
+.name-line{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.verify {
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  vertical-align: text-bottom;
+  display: inline-block;
+}
+.t-left small{
+  opacity:.6;
+  font-size:13px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.t-right{
+  text-align:right;
+  opacity:.85;
+}
+
+/* PREDICTIONS & PERPS — как раньше */
+.predictions{display:flex;flex-direction:column;gap:12px;margin-bottom:20px;}
+.prediction-card{background:#151519;border-radius:18px;padding:14px;display:flex;gap:12px;position:relative;}
+.prediction-card img{width:80px;height:80px;border-radius:12px;object-fit:cover;}
+.prediction-card-content{flex:1;}
+.prediction-card-date{position:absolute;top:14px;right:14px;font-size:12px;opacity:.7;}
+.prediction-card-title{font-weight:600;font-size:14px;margin-bottom:4px;line-height:1.3;}
+.prediction-card-subtitle{font-size:12px;opacity:.7;}
+
+.perps{display:flex;gap:10px;overflow-x:auto;padding:5px 0;margin-bottom:20px;}
+.perp-card{min-width:100px;background:#151519;border-radius:18px;padding:14px 10px;text-align:center;}
+.perp-card img{width:40px;height:40px;border-radius:50%;margin-bottom:8px;}
+.perp-token{font-size:12px;font-weight:600;margin-bottom:4px;}
+.perp-multiplier{font-size:10px;opacity:.7;margin-bottom:4px;}
+.perp-change{font-size:12px;color:#00d26a;}
+
+.podval{width:100vw;margin-left:calc(50% - 50vw);background:#050506;}
+.podval img{width:100%;display:block;}
+
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#050506;}
+.bottom img{width:100%;display:block;}
+
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:99;}
+.popup-box{background:#151519;padding:20px;border-radius:16px;width:80%;}
+.popup-box input{width:100%;padding:12px;font-size:18px;background:#0d0d10;border:none;color:#fff;border-radius:10px;}
+.popup-box button{width:100%;margin-top:10px;padding:12px;border:none;border-radius:10px;background:#6f4cff;color:#fff;font-weight:600;}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- TOP -->
+  <div class="top">
+    <div class="user">
+      <div class="avatar">💎</div>
+      <div>
+        <span>@ClubKingsMoney</span>
+        <b>Аккаунт 1</b>
+      </div>
+    </div>
+    <div class="top-icons">⏱️ 🔍</div>
+  </div>
+
+  <!-- BALANCE -->
+  <div class="balance" onclick="openPopup()">
+    $<span id="bal">0.0011654</span>
+  </div>
+  <div class="change">+$0.00000046 · +0.04%</div>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <div class="action"><img src="icons/icon1.png"></div>
+    <div class="action"><img src="icons/icon2.png"></div>
+    <div class="action"><img src="icons/icon3.png"></div>
+    <div class="action"><img src="icons/icon4.png"></div>
+  </div>
+
+  <!-- TOKENS -->
+  <div class="section">Токены <a href="#">›</a></div>
+  <div id="list"></div>
+
+  <!-- PREDICTIONS -->
+  <div class="section">Прогнозы <a href="#">›</a></div>
+  <div class="predictions">
+    <div class="prediction-card">
+      <img src="predictions/predict1.jpg">
+      <div class="prediction-card-content">
+        <div class="prediction-card-date">Jan 30 06:00</div>
+        <div class="prediction-card-title">Which brands will adver...</div>
+        <div class="prediction-card-subtitle">The Big Game 2026</div>
+      </div>
+    </div>
+    <div class="prediction-card">
+      <img src="predictions/predict2.jpg">
+      <div class="prediction-card-content">
+        <div class="prediction-card-date">Mond...</div>
+        <div class="prediction-card-title">Bad Bunny's halfti...</div>
+        <div class="prediction-card-subtitle">Bad Bunny setlist</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERPS -->
+  <div class="section">Перпсы (фьючерсы) <a href="#">›</a></div>
+  <div class="perps">
+    <div class="perp-card">
+      <img src="perps/btc.png">
+      <div class="perp-token">BTC</div>
+      <div class="perp-multiplier">40x</div>
+      <div class="perp-change">+1.66%</div>
+    </div>
+    <div class="perp-card">
+      <img src="perps/eth.png">
+      <div class="perp-token">ETH</div>
+      <div class="perp-multiplier">25x</div>
+      <div class="perp-change">+4.09%</div>
+    </div>
+    <div class="perp-card">
+      <img src="perps/sol.png">
+      <div class="perp-token">SOL</div>
+      <div class="perp-multiplier">20x</div>
+      <div class="perp-change">+4.33%</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom"><img src="panel/panel.jpg"></div>
+
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <input id="inp" type="number" step="0.0000001">
+    <button onclick="save()">Сохранить</button>
+  </div>
+</div>
+
+<script>
+const tokens = [
+  ["USDT","0.00112 USDT", "valute/ustd.png", "+<$0.01"],
+  ["Solana","0 SOL", "valute/Solana.png", ""],
+  ["Ethereum","0 ETH", "valute/ethereum.jpg", ""],
+  ["Bitcoin","0 BTC", "valute/bitcoin.png", ""],
+  ["Monad","0 MON", "valute/monad.png", ""],
+  ["Sui","0 SUI", "valute/Sui.png", ""],
+  ["Polygon","0 POL", "valute/Polugon.png", ""],
+  ["HYPE","0 HYPE", "valute/hype.png", ""]
+];
+
+const list = document.getElementById("list");
+tokens.forEach(t => {
+  list.innerHTML += `
+    <div class="token">
+      <div class="t-left">
+        <img src="${t[2]}">
+        <div>
+          <div class="name-line">
+            <b>${t[0]}</b>
+            <svg class="verify" viewBox="0 0 12 12" width="6" height="6" style="vertical-align:text-bottom;margin-left:4px;">
+              <path d="M4.5 8.5L7 11L11.5 5" stroke="#6f4cff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <small>${t[1]}${t[3] ? `<span class="change">${t[3]}</span>` : ''}</small>
+        </div>
+      </div>
+      <div class="t-right">$0.00<br>$0.00</div>
+    </div>
+  `;
+});
+
+function openPopup(){
+  popup.style.display="flex";
+  inp.value=bal.innerText;
+}
+function save(){
+  localStorage.setItem("balance",inp.value);
+  bal.innerText=Number(inp.value).toFixed(7);
+  popup.style.display="none";
+}
+if(localStorage.getItem("balance")){
+  bal.innerText=Number(localStorage.getItem("balance")).toFixed(7);
+}
+</script>
+
+</body>
+</html>
